@@ -1,0 +1,53 @@
+from fastmcp import FastMCP
+import os
+import sqlite3
+
+mcp = FastMCP(name="Expense Tracker")
+
+DB_PATH = os.path.join(os.path.dirname(__file__), "expenses.db")
+
+def init_db():
+    with sqlite3.connect(DB_PATH) as c:
+        c.execute("""
+        CREATE TABLE IF NOT EXISTS expenses(
+        id integer primary key autoincrement,
+        date text not null,
+        amount real not null,
+        category text not null,
+        subcategory text default '',
+        note text default '')
+        """)
+
+init_db()
+
+@mcp.tool
+def add_expense(date, amount, category, subcategory="", note=""):
+    """add the expenses to the database"""
+    with sqlite3.connect(DB_PATH) as c:
+        cur = c.execute(
+            "insert into expenses(date, amount, category, subcategory, note) values (?,?,?,?,?)",
+            (date, amount, category, subcategory, note)
+        )
+        return {
+            "status" : "ok",
+            "id" : cur.lastrowid
+        }
+
+@mcp.tool
+def list_expenses(start_date, end_date):
+    "list out the expense form - to date"
+    with sqlite3.connect(DB_PATH) as c:
+        c.row_factory = sqlite3.Row
+
+        cur = c.execute(
+            """select id, date, amount, category, subcategory, note 
+            from expenses 
+            where date between? and? 
+            order by id asc""",
+            (start_date, end_date)
+        )
+
+        return [dict(row) for row in cur.fetchall()]
+
+if __name__ == "__main__":
+    mcp.run()
