@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "fastmcp>=3.4.15",
     "langchain>=1.7.0",
     "langchain-groq>=1.2.1",
     "langchain-mcp-adapters>=0.3.2",
