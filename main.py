@@ -1,5 +1,6 @@
 from fastmcp import FastMCP
 import os
+import json
 import sqlite3
 
 mcp = FastMCP(name="Expense Tracker")
@@ -71,6 +72,16 @@ def summarise_expense(start_date, end_date, category=None):
         query += " group by category order by category asc"
         cur = c.execute(query, params)
         return[dict(row)for row in cur.fetchall()]
+        
+@mcp.resource("info//server")
+def system_info():
+    """get the system information"""
+    info = {
+        "name" : "Expense tracker",
+        "version": "1.0.0",
+        "description": "A simple expense tracker application built using FastMCP",
+    }
+    return json.dumps(info, indent=2)
 
 if __name__ == "__main__":
     mcp.run()
