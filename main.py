@@ -49,5 +49,28 @@ def list_expenses(start_date, end_date):
 
         return [dict(row) for row in cur.fetchall()]
 
+
+@mcp.tool
+def summarise_expense(start_date, end_date, category=None):
+    """summarise the expense and give a detail report fo the summarization"""
+    with sqlite3.connect(DB_PATH) as c:
+        c.row_factory = sqlite3.Row
+
+        query = (
+            """select category, sum(amount) as total_amount
+            form expenses
+            where date between? and?
+            """
+        )
+        params = [start_date, end_date]
+
+        if category:
+            query += " and category = ?"
+            params.append(category)
+
+        query += " group by category order by category asc"
+        cur = c.execute(query, params)
+        return[dict(row)for row in cur.fetchall()]
+
 if __name__ == "__main__":
     mcp.run()
