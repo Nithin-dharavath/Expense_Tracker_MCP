@@ -73,7 +73,7 @@ def summarise_expense(start_date, end_date, category=None):
         cur = c.execute(query, params)
         return[dict(row)for row in cur.fetchall()]
         
-@mcp.resource("info//server")
+@mcp.resource("info://server")
 def system_info():
     """get the system information"""
     info = {
@@ -84,4 +84,4 @@ def system_info():
     return json.dumps(info, indent=2)
 
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run(transport = "http", host="0.0.0.0", port=8000)
